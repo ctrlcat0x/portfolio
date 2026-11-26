@@ -1,6 +1,4 @@
-# Portfolio
-
-Minimal Bun + Next.js portfolio scaffold.
+# Sahil Rana’s portfolio
 
 ```bash
 bun install
@@ -18,3 +16,5 @@ description: "Post summary."
 
 Post content.
 ```
+
+The portfolio mascots use the published [Libraries.dev Bot Avatars package](https://libraries.dev/bots). Shapes, colors, and interaction settings are in `src/components/portfolio/Mascots.tsx`.

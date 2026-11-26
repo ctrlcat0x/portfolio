@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { isValidElement, type ReactNode } from "react";
@@ -14,7 +13,9 @@ import ScaleDemo from "@/components/blog/demos/ScaleDemo";
 import TooltipDemo from "@/components/blog/demos/TooltipDemo";
 import PreviewBlock from "@/components/blog/PreviewBlock";
 import TableOfContents from "@/components/blog/TableOfContents";
+import { PortfolioTransition } from "@/components/portfolio/PortfolioTransition";
 import { getAllPosts, getPost } from "@/lib/posts";
+import { pageMetadata } from "@/lib/site";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -57,10 +58,12 @@ export async function generateMetadata({
 
   if (!post) return {};
 
-  return {
-    title: `${post.title} | Portfolio`,
+  return pageMetadata({
+    title: `${post.title} | Sahil Rana`,
     description: post.description,
-  };
+    path: `/blog/${slug}`,
+    article: true,
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -70,51 +73,52 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   if (!post) notFound();
 
   return (
-    <div className="relative min-h-screen bg-[#fdfdfd]">
-      <TableOfContents items={post.toc} />
-      <div className="mx-auto w-full max-w-2xl px-5 py-12 sm:py-16">
-        <Link
-          className="inline-flex min-h-10 items-center text-sm text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 xl:hidden"
-          href="/"
-        >
-          ↩ Back
-        </Link>
+    <PortfolioTransition
+      name="portfolio-page"
+      enter="portfolio-page"
+      exit="portfolio-page"
+      share="portfolio-page"
+    >
+      <div className="relative min-h-screen bg-[#fdfdfd]">
+        <div className="mx-auto w-full max-w-2xl px-5 py-12 sm:py-16">
+          <TableOfContents items={post.toc} />
 
-        <header className="mb-12 flex items-center justify-center">
-          <Image
-            src="/hero.gif"
-            alt=""
-            width={80}
-            height={80}
-            unoptimized
-            priority
-            className="size-20 rounded-full object-cover"
-          />
-        </header>
+          <header className="mb-12 flex items-center justify-center">
+            <Image
+              src="/hero.gif"
+              alt=""
+              width={80}
+              height={80}
+              unoptimized
+              priority
+              className="size-20 rounded-full object-cover"
+            />
+          </header>
 
-        <main className="mt-10">
-          <article>
-            <header>
-              <h1 className="text-xl text-foreground sm:text-[1.75rem]">
-                {post.title}
-              </h1>
-              <time className="mt-1 block text-base text-muted sm:text-lg">
-                {post.date}
-              </time>
-              <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-muted sm:text-lg">
-                {post.description}
-              </p>
-            </header>
-            <div className="prose-blog mt-12">
-              <MDXRemote
-                source={post.content}
-                components={mdxComponents}
-                options={{ mdxOptions: { rehypePlugins: [rehypeSlug] } }}
-              />
-            </div>
-          </article>
-        </main>
+          <main id="main-content" className="mt-10">
+            <article>
+              <header>
+                <h1 className="text-xl text-foreground sm:text-[1.75rem]">
+                  {post.title}
+                </h1>
+                <time className="mt-1 block text-base text-muted sm:text-lg">
+                  {post.date}
+                </time>
+                <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-muted sm:text-lg">
+                  {post.description}
+                </p>
+              </header>
+              <div className="prose-blog mt-12">
+                <MDXRemote
+                  source={post.content}
+                  components={mdxComponents}
+                  options={{ mdxOptions: { rehypePlugins: [rehypeSlug] } }}
+                />
+              </div>
+            </article>
+          </main>
+        </div>
       </div>
-    </div>
+    </PortfolioTransition>
   );
 }
