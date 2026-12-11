@@ -350,7 +350,7 @@ export function ProjectMedia({ project }: { project: Project }) {
           <Image
             className="object-contain"
             src={project.image}
-            alt={`${project.name} interface preview`}
+            alt={project.imageAlt ?? `${project.name} interface preview`}
             fill
             placeholder="blur"
             fetchPriority="high"
@@ -407,10 +407,17 @@ export function ProjectCard({
                 sizes="(max-width: 639px) 80vw, 312px"
                 className="absolute top-1/2 left-1/2 h-auto w-[90%] max-w-[19.5rem] -translate-1/2"
               />
-            ) : tile.logo ? (
-              <div className="absolute top-4 bottom-[calc(var(--project-label-height)+1rem)] left-1/2 w-[68%] max-w-80 -translate-x-1/2">
+            ) : tile.logo || tile.imagePosition === "center" ? (
+              <div
+                className={cn(
+                  "absolute left-1/2 -translate-x-1/2",
+                  tile.logo
+                    ? "top-4 bottom-[calc(var(--project-label-height)+1rem)] w-[68%] max-w-80"
+                    : "top-3 bottom-[calc(var(--project-label-height)+0.75rem)] w-[58%] max-w-44",
+                )}
+              >
                 <Image
-                  src={tile.logo}
+                  src={tile.logo ?? tile.image ?? image}
                   alt=""
                   fill
                   unoptimized

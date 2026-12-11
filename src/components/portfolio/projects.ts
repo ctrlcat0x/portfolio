@@ -12,6 +12,7 @@ export type Project = {
   kind: string;
   discipline: Discipline;
   image: StaticImageData;
+  imageAlt?: string;
   href: string;
   tone: "rose" | "peach" | "mint" | "sky" | "lilac";
   description: string;
@@ -24,7 +25,7 @@ export type Project = {
     image?: StaticImageData;
     wordmark?: StaticImageData;
     background?: string;
-    imagePosition?: "bottom";
+    imagePosition?: "bottom" | "center";
   };
 };
 
@@ -123,6 +124,37 @@ export const projects: Project[] = [
       "Wallzilla gives Mac users a dedicated app for their desktop wallpapers. The project site shows the app in action and has the download.",
   },
   {
+    slug: "cassette",
+    name: "Cassette",
+    kind: "Desktop music player",
+    discipline: "engineering",
+    image: cassette,
+    imageAlt: "Teal cassette tape artwork",
+    href: "https://github.com/ctrlcat0x/Cassette",
+    tone: "mint",
+    tile: { year: 2026, background: "#151a1c", imagePosition: "center" },
+    description:
+      "A native desktop music player for YouTube Music and local files.",
+    deliverables: "Desktop playback, synced lyrics, playlists, and themes",
+    overview:
+      "Cassette brings YouTube Music and local music together in one native desktop player. Built with Rust and GPUI, it supports synced lyrics, playlists, and themes.",
+  },
+  {
+    slug: "kawaiicons",
+    name: "Kawaiicons",
+    kind: "Icon library",
+    discipline: "design",
+    image: kawaiicons,
+    href: "https://kawaiicons.vercel.app/",
+    tone: "peach",
+    tile: { year: 2026 },
+    description: "Interface icons, animated variants, and brand marks.",
+    deliverables:
+      "Icon and logo collections, motion variants, and documentation",
+    overview:
+      "Kawaiicons is a library of interface icons in line, two-tone, and solid styles. It includes animated icons and a collection of brand marks and wordmarks with theme variants where available.",
+  },
+  {
     slug: "watanuki",
     name: "Watanuki",
     kind: "Docs infrastructure",
@@ -156,8 +188,10 @@ export function filterQuery(filter: Filter) {
 import type { StaticImageData } from "next/image";
 import cartographer from "../../../public/projects/cartographer.png";
 import cartographerWordmark from "../../../public/projects/cartographer-wordmark.png";
+import cassette from "../../../public/projects/cassette.png";
 import cursorEasy from "../../../public/projects/cursoreasy.png";
 import hydra from "../../../public/projects/hydra.png";
+import kawaiicons from "../../../public/projects/kawaiicons.png";
 import spider from "../../../public/projects/spiderui.png";
 import spiderCard from "../../../public/projects/spiderui-card.png";
 import wallzilla from "../../../public/projects/wallzilla.png";
