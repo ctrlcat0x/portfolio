@@ -7,8 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/about",
-    "/career",
-    "/playground",
     ...projects.map(({ slug }) => `/work/${slug}`),
     ...getAllPosts().map(({ slug }) => `/blog/${slug}`),
   ].map((path) => ({ url: new URL(path, siteUrl).href }));

@@ -5,7 +5,6 @@ import { useRef } from "react";
 import { DiscreteTabList } from "@/components/ui/discrete-tabs";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
-import { HiringTicket } from "./HiringTicket";
 import { FabricMascot } from "./Mascots";
 import { ContactLinks } from "./Portfolio";
 import { disciplines, type Filter, filterProjects } from "./projects";
@@ -56,20 +55,9 @@ export function PortfolioLinks({ onNavigate }: { onNavigate?: () => void }) {
       className={
         inMenu
           ? "mt-[0.6rem] grid border-t border-portfolio-line pt-[0.55rem]"
-          : "grid justify-items-start gap-1 portfolio-mobile:hidden"
+          : "grid gap-1 portfolio-mobile:hidden"
       }
     >
-      <div className={inMenu ? "contents" : undefined}>
-        {!inMenu && "Check out my "}
-        <Link
-          className={link}
-          href="/playground"
-          onNavigate={onNavigate}
-          transitionTypes={["portfolio-forward"]}
-        >
-          Playground {inMenu && <Icon name="external" size={13} />}
-        </Link>
-      </div>
       <div className={inMenu ? "contents" : undefined}>
         {!inMenu && "Learn more "}
         <Link
@@ -80,6 +68,13 @@ export function PortfolioLinks({ onNavigate }: { onNavigate?: () => void }) {
         >
           About me {inMenu && <Icon name="external" size={13} />}
         </Link>
+      </div>
+      <div className={inMenu ? "contents" : undefined}>
+        {!inMenu && "Explore my "}
+        {/* biome-ignore lint/a11y/useValidAnchor: The anchor jumps to Writing and closes the mobile menu. */}
+        <a className={link} href="#writing-heading" onClick={onNavigate}>
+          Writing {inMenu && <Icon name="down" size={13} />}
+        </a>
       </div>
     </nav>
   );
@@ -138,9 +133,9 @@ export function ProjectFilters({
   return (
     <div
       data-portfolio-reveal="controls"
-      className="flex min-h-11 flex-none flex-wrap items-center justify-between gap-2 portfolio-mobile:fixed portfolio-mobile:inset-x-portfolio-shell portfolio-mobile:top-[max(0.9rem,env(safe-area-inset-top))] portfolio-mobile:z-2 portfolio-mobile:flex-nowrap"
+      className="flex min-h-11 flex-none items-center portfolio-mobile:fixed portfolio-mobile:inset-x-portfolio-shell portfolio-mobile:top-[max(0.9rem,env(safe-area-inset-top))] portfolio-mobile:z-2 portfolio-mobile:flex-nowrap"
     >
-      <div className="min-w-0 flex-[1_0_14rem] portfolio-mobile:hidden">
+      <div className="min-w-0 flex-1 portfolio-mobile:hidden">
         <DiscreteTabList
           label="Filter projects"
           items={desktopTabs}
@@ -179,7 +174,6 @@ export function ProjectFilters({
           <ContactLinks variant="menu" />
         </div>
       </div>
-      <HiringTicket />
     </div>
   );
 }

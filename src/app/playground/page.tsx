@@ -12,12 +12,15 @@ import {
 } from "@/components/ui/infinite-drag-scroll";
 import { pageMetadata } from "@/lib/site";
 
-export const metadata = pageMetadata({
-  title: "Playground — Infinite Photo Gallery | Sahil Rana",
-  description:
-    "Explore an infinite gallery of Japan photographs, from lantern-lit streets to historic castles, in a draggable interaction experiment by Sahil Rana.",
-  path: "/playground",
-});
+export const metadata = {
+  ...pageMetadata({
+    title: "Playground — Infinite Photo Gallery | Sahil Rana",
+    description:
+      "Explore an infinite gallery of Japan photographs, from lantern-lit streets to historic castles, in a draggable interaction experiment by Sahil Rana.",
+    path: "/playground",
+  }),
+  robots: { index: false },
+};
 
 const photos = [
   [

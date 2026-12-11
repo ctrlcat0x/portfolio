@@ -56,7 +56,7 @@ export function DiscreteTabList({
                 aria-label={item.accessibleLabel ?? item.label}
                 title={item.label}
                 className={cn(
-                  "relative inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full font-mono text-xs font-medium whitespace-nowrap uppercase focus-visible:-outline-offset-3! focus-visible:outline-portfolio-hire! motion-safe:transition-colors",
+                  "relative inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full font-mono text-xs font-medium whitespace-nowrap uppercase focus-visible:-outline-offset-3! focus-visible:outline-portfolio-engineering! motion-safe:transition-colors",
                   active
                     ? "bg-portfolio-panel px-3 text-portfolio-text"
                     : "w-11 bg-portfolio-raised text-portfolio-quiet hover:bg-portfolio-panel hover:text-portfolio-text",

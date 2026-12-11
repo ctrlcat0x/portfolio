@@ -7,14 +7,12 @@ import { cn } from "@/lib/utils";
 import { Mascots } from "./Mascots";
 import { PortfolioTransition } from "./PortfolioTransition";
 import { portfolioEmail } from "./profile";
-import type { Discipline, Project } from "./projects";
+import type { Discipline, FeaturedProject, Project } from "./projects";
 
 const navPill =
   "inline-flex min-h-10 items-center gap-1.5 rounded-full bg-portfolio-panel px-2.5 py-1.5 font-mono text-[0.67rem] font-medium whitespace-nowrap uppercase hover:bg-portfolio-raised motion-safe:transition-colors";
 const menuBlur =
   "portfolio-menu-open:blur-[3px] portfolio-mobile:motion-safe:transition-[filter] portfolio-mobile:motion-safe:duration-180 portfolio-mobile:motion-safe:ease-portfolio";
-const disciplineColor =
-  "data-[discipline=design]:text-portfolio-design data-[discipline=engineering]:text-portfolio-engineering";
 
 const contactLinks = [
   {
@@ -24,7 +22,7 @@ const contactLinks = [
   },
   { name: "GitHub", href: "https://github.com/ctrlcat0x", icon: "github" },
   { name: "X", href: "https://x.com/ctrlcat0x", icon: "x" },
-  { name: "RÃ©sumÃ©", href: "/Sahil Rana Resume.pdf", icon: "document" },
+  { name: "Résumé", href: "/Sahil Rana Resume.pdf", icon: "document" },
 ] as const;
 
 export function ContactLinks({
@@ -75,7 +73,7 @@ export function SidebarFooter() {
   return (
     <footer className="flex w-full flex-wrap items-center justify-between">
       <small className="py-1 text-[0.7rem] whitespace-nowrap">
-        Â© {new Date().getUTCFullYear()} Sahil Rana
+        © {new Date().getUTCFullYear()} Sahil Rana
       </small>
       <ContactLinks variant="footer" />
     </footer>
@@ -89,18 +87,18 @@ export function PortfolioFrame({
 }: {
   sidebar: ReactNode;
   children: ReactNode;
-  layout?: "portfolio" | "project" | "career" | "playground";
+  layout?: "portfolio" | "project" | "playground" | "about";
 }) {
-  const career = layout === "career";
   return (
     <div
       className={cn(
-        "portfolio-shell relative grid h-dvh gap-portfolio-shell bg-portfolio-canvas p-portfolio-shell text-sm/normal text-portfolio-text scheme-light selection:bg-portfolio-design-soft selection:text-portfolio-text portfolio-mobile:flex portfolio-mobile:h-auto portfolio-mobile:min-h-dvh portfolio-mobile:flex-col **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-portfolio-design",
-        career
-          ? "grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-          : layout === "project"
-            ? "grid-cols-[minmax(18rem,1fr)_minmax(0,3fr)]"
-            : "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]",
+        "portfolio-shell relative grid h-dvh bg-portfolio-canvas text-sm/normal text-portfolio-text scheme-light selection:bg-portfolio-design-soft selection:text-portfolio-text portfolio-mobile:flex portfolio-mobile:h-auto portfolio-mobile:min-h-dvh portfolio-mobile:flex-col **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-portfolio-design",
+        layout === "about"
+          ? "grid-cols-[minmax(0,26fr)_minmax(0,74fr)] gap-6 px-[max(1.5rem,calc((100%-100rem)/2))] py-6 [--color-portfolio-canvas:#e8e9f0] [--color-portfolio-panel:#f5f6f8] portfolio-mobile:gap-portfolio-shell portfolio-mobile:p-portfolio-shell"
+          : "gap-portfolio-shell p-portfolio-shell",
+        layout === "project" && "grid-cols-[minmax(18rem,1fr)_minmax(0,3fr)]",
+        (layout === "portfolio" || layout === "playground") &&
+          "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]",
       )}
     >
       <a
@@ -127,14 +125,16 @@ export function PortfolioFrame({
       >
         <main
           className={cn(
-            "min-h-0 min-w-0 overflow-auto overscroll-contain scroll-p-portfolio-inset rounded-2xl bg-portfolio-panel p-portfolio-inset portfolio-mobile:scroll-mt-17 portfolio-mobile:overflow-visible",
-            (career || layout === "playground") && "flex flex-col",
+            "min-h-0 min-w-0 overflow-auto overscroll-contain scroll-p-portfolio-inset rounded-2xl bg-portfolio-panel portfolio-mobile:scroll-mt-17 portfolio-mobile:overflow-visible",
+            layout === "about"
+              ? "p-6 portfolio-mobile:p-portfolio-inset"
+              : "p-portfolio-inset",
             layout === "playground" &&
-              "overflow-hidden p-0! portfolio-mobile:overflow-hidden",
+              "flex flex-col overflow-hidden p-0! portfolio-mobile:overflow-hidden",
             menuBlur,
           )}
           id="main-content"
-          data-portfolio-reveal={career ? undefined : "main"}
+          data-portfolio-reveal="main"
           aria-labelledby="portfolio-content-heading"
           tabIndex={-1}
         >
@@ -152,7 +152,7 @@ export function SidebarHeading({
   mobileMenu = false,
 }: {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   discipline?: Discipline;
   mobileMenu?: boolean;
 }) {
@@ -183,16 +183,10 @@ export function SidebarHeading({
   );
 }
 
-export function SidebarPanel({
-  children,
-  reveal = true,
-}: {
-  children: ReactNode;
-  reveal?: boolean;
-}) {
+export function SidebarPanel({ children }: { children: ReactNode }) {
   return (
     <div
-      data-portfolio-reveal={reveal ? "panel" : undefined}
+      data-portfolio-reveal="panel"
       className={cn(
         "relative z-1 flex min-h-min flex-1 flex-col items-start gap-5 rounded-2xl bg-portfolio-panel p-portfolio-inset portfolio-mobile:gap-4",
         menuBlur,
@@ -206,18 +200,16 @@ export function SidebarPanel({
 export function BackLink({
   href = "/",
   label,
-  instant = false,
 }: {
   href?: string;
   label: string;
-  instant?: boolean;
 }) {
   return (
     <Link
       className={navPill}
       href={href}
       prefetch
-      transitionTypes={[instant ? "portfolio-career" : "portfolio-back"]}
+      transitionTypes={["portfolio-back"]}
     >
       <Icon name="back" size={16} className="shrink-0" />
       {label}
@@ -232,7 +224,7 @@ export function SidebarNav({
 }: {
   backHref?: string;
   backLabel?: string;
-  next: { href: string; label: string };
+  next: { href?: string; label: string };
 }) {
   return (
     <nav
@@ -241,15 +233,35 @@ export function SidebarNav({
       className="flex min-h-11 flex-none flex-wrap items-center justify-between gap-2"
     >
       <BackLink href={backHref} label={`Back to ${backLabel}`} />
-      <Link
-        className={navPill}
-        href={next.href}
-        prefetch
-        transitionTypes={["portfolio-forward"]}
-      >
-        {next.label}
-        <Icon name="next" size={16} className="shrink-0" />
-      </Link>
+      {next.href ? (
+        <Link
+          className={navPill}
+          href={next.href}
+          prefetch
+          transitionTypes={["portfolio-forward"]}
+        >
+          {next.label}
+          <Icon name="next" size={16} className="shrink-0" />
+        </Link>
+      ) : (
+        <div className="group relative">
+          <button
+            type="button"
+            aria-disabled="true"
+            aria-describedby="portfolio-coming-soon"
+            className={cn(navPill, "cursor-not-allowed text-portfolio-quiet")}
+          >
+            {next.label}
+          </button>
+          <span
+            id="portfolio-coming-soon"
+            role="tooltip"
+            className="invisible absolute top-full right-0 z-10 mt-1.5 w-max rounded-md bg-portfolio-text px-2.5 py-1.5 text-xs text-portfolio-panel group-hover:visible group-focus-within:visible"
+          >
+            Coming soon
+          </span>
+        </div>
+      )}
     </nav>
   );
 }
@@ -317,26 +329,7 @@ const projectMats = {
   lilac: "bg-[#a496dd]",
 } satisfies Record<Project["tone"], string>;
 
-type ProjectPlacement = "gallery" | "detail";
-
-export function ProjectMedia({
-  project,
-  featured = false,
-  placement = "gallery",
-}: {
-  project: Project;
-  featured?: boolean;
-  placement?: ProjectPlacement;
-}) {
-  const detail = placement === "detail";
-  const { tone } = project;
-  const aspect =
-    placement === "gallery" && tone === "rose"
-      ? "aspect-[1.3]"
-      : placement === "gallery" && (tone === "peach" || tone === "lilac")
-        ? "aspect-[1.45]"
-        : "aspect-[16/10]";
-
+export function ProjectMedia({ project }: { project: Project }) {
   return (
     <PortfolioTransition
       name={`project-${project.slug}`}
@@ -344,103 +337,138 @@ export function ProjectMedia({
     >
       <div
         className={cn(
-          "relative isolate overflow-hidden rounded-[0.8rem]",
-          projectMats[tone],
-          {
-            gallery: "p-[clamp(0.65rem,1.6vw,1.6rem)]",
-            detail:
-              "grid aspect-[2.3] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center p-[clamp(0.8rem,2.5vw,3rem)] portfolio-narrow:aspect-[1.45]",
-          }[placement],
+          "grid aspect-[2.3] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[0.8rem] p-[clamp(0.8rem,2.5vw,3rem)] portfolio-narrow:aspect-[1.45]",
+          projectMats[project.tone],
         )}
       >
         <div
-          className={cn(
-            "relative overflow-hidden rounded-[0.3rem] bg-[#111] shadow-[0_0.45rem_1.15rem_rgb(28_15_27/24%)]",
-            aspect,
-            detail && "h-full w-auto max-w-full",
-            placement === "gallery" && "portfolio-narrow:aspect-[1.45]",
-          )}
-          style={
-            detail
-              ? {
-                  aspectRatio: `${project.image.width} / ${project.image.height}`,
-                }
-              : undefined
-          }
+          className="relative h-full w-auto max-w-full overflow-hidden rounded-[0.3rem] bg-[#111] shadow-[0_0.45rem_1.15rem_rgb(28_15_27/24%)]"
+          style={{
+            aspectRatio: `${project.image.width} / ${project.image.height}`,
+          }}
         >
           <Image
-            className={cn(
-              detail ? "object-contain" : "object-cover",
-              "motion-safe:transition-transform motion-safe:duration-240 motion-safe:ease-out motion-safe:group-hover/card:scale-[1.025]",
-            )}
+            className="object-contain"
             src={project.image}
-            alt={detail ? `${project.name} interface preview` : ""}
+            alt={`${project.name} interface preview`}
             fill
             placeholder="blur"
-            fetchPriority={detail ? "high" : undefined}
-            loading={featured || detail ? "eager" : "lazy"}
-            sizes={
-              detail
-                ? "(max-width: 580px) 78vw, (max-width: 960px) 74vw, 56vw"
-                : "(max-width: 580px) 86vw, (max-width: 960px) 44vw, 34vw"
-            }
+            fetchPriority="high"
+            loading="eager"
+            sizes="(max-width: 580px) 78vw, (max-width: 960px) 74vw, 56vw"
           />
         </div>
-        {!detail && (
-          <span
-            className={cn(
-              "absolute grid size-[2.1rem] place-items-center rounded-full bg-portfolio-panel shadow-[0_2px_5px_rgb(30_15_24/22%)]",
-              "bottom-[0.55rem] left-[0.55rem] border border-portfolio-line",
-              disciplineColor,
-            )}
-            data-discipline={project.discipline}
-          >
-            <Icon name={project.discipline} />
-          </span>
-        )}
       </div>
     </PortfolioTransition>
   );
 }
 
+const galleryColors = {
+  rose: "bg-[#f4a8c0]",
+  peach: "bg-[#f4c682]",
+  mint: "bg-[#b8e4d1]",
+  sky: "bg-[#a8c7f4]",
+  lilac: "bg-[#d9d2fb]",
+} satisfies Record<Project["tone"], string>;
+
 export function ProjectCard({
   project,
-  query = "",
+  query,
   featured,
 }: {
-  project: Project;
-  query?: string;
-  featured?: boolean;
+  project: FeaturedProject;
+  query: string;
+  featured: boolean;
 }) {
+  const { name, slug, kind, description, image, href, tone, tile } = project;
+
   return (
-    <Link
-      className="group/card block rounded-[0.8rem]"
-      href={`/work/${project.slug}${query}`}
-      prefetch
-      transitionTypes={["portfolio-forward"]}
-    >
-      <ProjectMedia project={project} featured={featured} />
-      <div className="flex min-h-[3.6rem] items-start justify-between gap-[0.7rem] px-[0.1rem] pt-[0.65rem] pb-[0.2rem]">
-        <div>
-          <h3 className="mb-[0.12rem] font-semibold">{project.name}</h3>
-          <p className="text-[0.82rem] text-portfolio-quiet">
-            {project.description}
-          </p>
+    <article className="portfolio-project-card relative isolate h-full">
+      <Link
+        className="absolute inset-0 rounded-[0.8rem]"
+        href={`/work/${slug}${query}`}
+        aria-label={`${name}. ${description}`}
+        prefetch
+        transitionTypes={["portfolio-forward"]}
+      >
+        <PortfolioTransition name={`project-${slug}`} share="portfolio-media">
+          <div
+            className={cn(
+              "portfolio-project-art absolute inset-0 overflow-hidden",
+              galleryColors[tone],
+            )}
+            style={{ backgroundColor: tile.background }}
+          >
+            {tile.wordmark ? (
+              <Image
+                src={tile.wordmark}
+                alt=""
+                loading={featured ? "eager" : "lazy"}
+                sizes="(max-width: 639px) 80vw, 312px"
+                className="absolute top-1/2 left-1/2 h-auto w-[90%] max-w-[19.5rem] -translate-1/2"
+              />
+            ) : tile.logo ? (
+              <div className="absolute top-4 bottom-[calc(var(--project-label-height)+1rem)] left-1/2 w-[68%] max-w-80 -translate-x-1/2">
+                <Image
+                  src={tile.logo}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading={featured ? "eager" : "lazy"}
+                  className="object-contain"
+                />
+              </div>
+            ) : (
+              <Image
+                src={tile.image ?? image}
+                alt=""
+                placeholder="blur"
+                loading={featured ? "eager" : "lazy"}
+                sizes="(max-width: 639px) 88vw, (max-width: 960px) 42vw, (max-width: 1179px) 33vw, 23vw"
+                className={cn(
+                  "absolute left-1/2 -translate-x-1/2 rounded-[0.45rem]",
+                  tile.imagePosition === "bottom"
+                    ? "bottom-[-8%] h-auto w-[94%]"
+                    : "top-[24%] h-[84%] w-[88%] object-cover object-top shadow-[0_0.75rem_2rem_rgb(15_15_28/18%)]",
+                )}
+              />
+            )}
+          </div>
+        </PortfolioTransition>
+        <div className="portfolio-project-info absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-1.5">
+          <div className="min-w-0 leading-tight">
+            <h3 className="font-semibold">{name}</h3>
+            <p className="mt-0.5 text-xs text-portfolio-quiet">{kind}</p>
+          </div>
+          <time
+            dateTime={String(tile.year)}
+            className="shrink-0 text-sm tabular-nums text-portfolio-quiet"
+          >
+            {tile.year}
+          </time>
         </div>
-        <Icon
-          className="flex-none text-portfolio-quiet group-hover/card:text-portfolio-design"
-          name="external"
-          size={18}
-        />
-      </div>
-    </Link>
+      </Link>
+      <a
+        className="portfolio-project-visit absolute top-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-medium text-portfolio-text shadow-sm hover:bg-portfolio-raised"
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Visit ${name} (opens in a new tab)`}
+      >
+        Visit project <Icon name="external" size={13} />
+      </a>
+    </article>
   );
 }
 
 export function WritingList({ posts }: { posts: PostMetadata[] }) {
   return (
     <section aria-labelledby="writing-heading" className="mt-8">
-      <h2 className="font-[550]" id="writing-heading">
+      <h2
+        className="scroll-mt-20 font-[550] min-[961px]:scroll-mt-0"
+        id="writing-heading"
+        tabIndex={-1}
+      >
         Writing
       </h2>
       <ul className="mt-3 border-t border-portfolio-line">

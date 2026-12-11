@@ -1,18 +1,12 @@
-import Image from "next/image";
-import Link from "next/link";
-import { PageLinks } from "@/components/portfolio/PageLinks";
+import { AboutGallery } from "@/components/portfolio/AboutGallery";
 import {
-  ContentHeader,
-  Overview,
   PortfolioFrame,
   SidebarFooter,
   SidebarHeading,
   SidebarNav,
   SidebarPanel,
 } from "@/components/portfolio/Portfolio";
-import { workExperience } from "@/components/portfolio/profile";
 import { pageMetadata } from "@/lib/site";
-import aboutIllustration from "../../../public/abc.webp";
 
 export const metadata = pageMetadata({
   title: "About Sahil Rana — Design Engineer",
@@ -20,6 +14,27 @@ export const metadata = pageMetadata({
     "Meet Sahil Rana, a design engineer in Chandigarh, India working across product design, frontend development, and animated interface components.",
   path: "/about",
 });
+
+const workExperience = [
+  {
+    company: "Innovative Application Consultants",
+    role: "Frontend Developer & Designer",
+    dates: "Feb 2025 – Jul 2026",
+    discipline: "engineering",
+  },
+  {
+    company: "Augutsya Techno Projects",
+    role: "Frontend Intern",
+    dates: "Aug 2024 – Jan 2025",
+    discipline: "engineering",
+  },
+  {
+    company: "Saanwara",
+    role: "Graphic Designer",
+    dates: "Aug 2023 – Jul 2024",
+    discipline: "design",
+  },
+] as const;
 
 const services = [
   "Product design",
@@ -30,25 +45,71 @@ const services = [
   "Content design",
 ];
 
-const aboutLinks = [
-  { href: "#about", label: "Overview" },
-  { href: "#work-experience", label: "Work experience" },
-  { href: "#services", label: "Services" },
-];
+const skills = [
+  { name: "Product and interface design", discipline: "design" },
+  { name: "Brand design", discipline: "design" },
+  { name: "Figma and visual design", discipline: "design" },
+  { name: "Design systems", discipline: "engineering" },
+  { name: "React, Next.js, and TypeScript", discipline: "engineering" },
+  { name: "Web animation", discipline: "engineering" },
+  { name: "API integration and testing", discipline: "engineering" },
+] as const;
+
+const disciplineDot =
+  "inline-flex items-baseline gap-2 before:size-1.5 before:shrink-0 before:self-center before:rounded-full data-[discipline=design]:before:bg-portfolio-design data-[discipline=engineering]:before:bg-portfolio-engineering";
 
 export default function AboutPage() {
   return (
     <PortfolioFrame
+      layout="about"
       sidebar={
         <>
-          <SidebarNav next={{ href: "/playground", label: "Playground" }} />
-          <SidebarHeading title="About me" subtitle="Design engineer" />
+          <SidebarNav next={{ label: "Playground" }} />
+          <SidebarHeading
+            title="About me"
+            subtitle={
+              <>
+                <span className="text-portfolio-design">Product design</span>
+                <span aria-hidden="true" className="mx-2 text-portfolio-quiet">
+                  |
+                </span>
+                <span className="text-portfolio-engineering">
+                  Frontend engineering
+                </span>
+              </>
+            }
+          />
           <SidebarPanel>
-            <p className="text-portfolio-quiet">Based in Chandigarh, India.</p>
-            <PageLinks
-              links={aboutLinks}
-              className="border-t border-portfolio-line pt-4"
-            />
+            <section aria-labelledby="about-education" className="w-full">
+              <h2 id="about-education" className="font-semibold">
+                Education
+              </h2>
+              <p className="mt-2">Panjab University</p>
+              <ul className="mt-1.5 grid gap-1">
+                <li className={disciplineDot} data-discipline="engineering">
+                  MSc in Information Technology
+                </li>
+                <li className={disciplineDot} data-discipline="engineering">
+                  Bachelor of Computer Applications
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="about-skills" className="w-full">
+              <h2 id="about-skills" className="font-semibold">
+                Skills
+              </h2>
+              <ul className="mt-2 grid gap-1">
+                {skills.map(({ name, discipline }) => (
+                  <li
+                    key={name}
+                    className={disciplineDot}
+                    data-discipline={discipline}
+                  >
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </section>
             <div className="mt-auto w-full border-t border-portfolio-line pt-2">
               <SidebarFooter />
             </div>
@@ -56,64 +117,80 @@ export default function AboutPage() {
         </>
       }
     >
-      <ContentHeader title="Design and engineering" />
       <section
         id="about"
-        className="grid min-h-80 grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-portfolio-gap portfolio-narrow:grid-cols-1"
+        aria-labelledby="portfolio-content-heading"
+        className="grid items-stretch gap-8 min-[72rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       >
-        <Overview lede="I’m Sahil Rana. I design products and build them too.">
+        <div className="flex flex-col justify-between gap-6 text-base/relaxed">
+          <h2 id="portfolio-content-heading" className="text-sm font-semibold">
+            Why <span className="text-portfolio-design">product design</span>{" "}
+            and{" "}
+            <span className="text-portfolio-engineering">
+              frontend engineering
+            </span>
+            ?
+          </h2>
           <p>
-            I work where product design and engineering meet. I care about
-            thoughtful systems, expressive interaction, and software that feels
-            good to use.
+            <strong className="font-semibold">
+              I’m Sahil Rana, a design engineer based in Chandigarh, India.
+            </strong>{" "}
+            I design products and build them too. Working across both
+            disciplines lets me follow an idea from the first sketch through to
+            the way it feels in someone’s hands.
           </p>
           <p>
-            I’m currently creating animated components at Spider UI. On the
-            side, I build tools for designers and developers and write about
-            what I learn.
+            At Innovative Application Consultants, I built a design system and
+            project starter from scratch. That work showed me how much a good
+            foundation can do for a team. It helped us ship faster and made a
+            shared interface easier to maintain.
           </p>
-        </Overview>
-        <div className="grid min-h-56 place-items-center rounded-[0.8rem] p-[clamp(1rem,3vw,2.75rem)] pt-0">
-          <Image
-            className="h-auto w-full max-w-64"
-            src={aboutIllustration}
-            alt="Illustration of three overlapping circles"
-            placeholder="blur"
-            loading="eager"
-            sizes="256px"
-          />
+          <p>
+            I’m currently building animated components at Spider UI, where I
+            explore how motion can make an interface easier to understand and
+            more enjoyable to use.
+          </p>
+          <p>
+            I also build tools for designers and developers, contribute to
+            open-source projects, and write about what I learn along the way.
+          </p>
         </div>
+        <AboutGallery />
       </section>
-      <section id="work-experience" className="mt-8">
-        <h2 className="font-[550]">Work experience</h2>
-        <ul className="mt-3 border-t border-portfolio-line [&>li]:grid [&>li]:grid-cols-[1fr_1fr_auto] [&>li]:items-baseline [&>li]:gap-3 [&>li]:border-b [&>li]:border-portfolio-line [&>li]:py-[0.85rem]">
-          {workExperience.map(({ name, href, role, status, discipline }) => (
-            <li key={href}>
-              <Link className="hover:text-portfolio-design" href={href}>
-                {name}
-              </Link>
-              <span
-                className={
-                  discipline === "design"
-                    ? "text-portfolio-design"
-                    : "text-portfolio-engineering"
-                }
-              >
+
+      <section
+        id="work-experience"
+        aria-labelledby="about-experience"
+        className="mt-11"
+      >
+        <h2 id="about-experience" className="font-semibold">
+          Work experience
+        </h2>
+        <ul className="mt-3 divide-y divide-portfolio-line border-y border-portfolio-line">
+          {workExperience.map(({ company, role, dates, discipline }) => (
+            <li
+              key={company}
+              className="grid min-h-11 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 portfolio-narrow:grid-cols-1"
+            >
+              <span className="font-medium">{company}</span>
+              <span className={disciplineDot} data-discipline={discipline}>
                 {role}
               </span>
-              <span className="text-portfolio-quiet">{status}</span>
+              <span className="text-right text-portfolio-quiet portfolio-narrow:text-left">
+                {dates}
+              </span>
             </li>
           ))}
         </ul>
       </section>
-      <section id="services" className="mt-8">
-        <h2 className="font-[550]">Services</h2>
-        <ul className="mt-3 grid grid-cols-3 gap-[0.55rem] portfolio-narrow:grid-cols-2">
+
+      <section id="services" aria-labelledby="about-services" className="mt-11">
+        <h2 id="about-services" className="font-semibold">
+          Services
+        </h2>
+        <ul className="mt-3 grid grid-cols-3 gap-3 portfolio-narrow:grid-cols-2">
           {services.map((service) => (
-            <li
-              className="rounded-[0.55rem] bg-portfolio-raised p-[0.85rem]"
-              key={service}
-            >
+            <li className="rounded-xl bg-portfolio-canvas p-4" key={service}>
               {service}
             </li>
           ))}

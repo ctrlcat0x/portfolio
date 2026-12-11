@@ -125,7 +125,11 @@ export function HomePortfolio({ posts }: { posts: PostMetadata[] }) {
           </>
         }
       >
-        <DiscreteTabPanel value={filter} aria-busy={pending}>
+        <DiscreteTabPanel
+          value={filter}
+          aria-busy={pending}
+          className="[container-type:inline-size]"
+        >
           <PortfolioTransition
             update={{
               "portfolio-filter": "portfolio-filter-title",
@@ -141,10 +145,7 @@ export function HomePortfolio({ posts }: { posts: PostMetadata[] }) {
               note={`${visibleProjects.length} projects`}
             />
           </PortfolioTransition>
-          <ul
-            className="columns-2 gap-portfolio-gap portfolio-narrow:columns-auto"
-            ref={gallery}
-          >
+          <ul className="portfolio-project-grid grid" ref={gallery}>
             {visibleProjects.map((project, index) => (
               <PortfolioTransition
                 key={project.slug}
@@ -163,19 +164,15 @@ export function HomePortfolio({ posts }: { posts: PostMetadata[] }) {
               >
                 <li
                   className={cn(
-                    "mb-portfolio-gap break-inside-avoid",
-                    index === Math.ceil(visibleProjects.length / 2) &&
-                      "break-before-column",
+                    "min-w-0",
+                    project.tile.logo ? "row-span-3" : "row-span-2",
                   )}
                   data-portfolio-reveal="card"
                 >
                   <ProjectCard
                     project={project}
                     query={query}
-                    featured={
-                      index === 0 ||
-                      index === Math.ceil(visibleProjects.length / 2)
-                    }
+                    featured={index < 3}
                   />
                 </li>
               </PortfolioTransition>

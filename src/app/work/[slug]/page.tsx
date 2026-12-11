@@ -11,7 +11,7 @@ import {
   SidebarPanel,
 } from "@/components/portfolio/Portfolio";
 import { PortfolioTransition } from "@/components/portfolio/PortfolioTransition";
-import { workExperience } from "@/components/portfolio/profile";
+import { projectStatuses } from "@/components/portfolio/profile";
 import {
   disciplines,
   filterProjects,
@@ -66,11 +66,12 @@ export default async function ProjectPage({
   const query = filterQuery(filter);
   const collection = filterProjects(filter);
   const next =
-    collection[(collection.indexOf(project) + 1) % collection.length];
+    collection[
+      (collection.findIndex(({ slug }) => slug === project.slug) + 1) %
+        collection.length
+    ];
   const discipline = disciplines[project.discipline];
-  const status = workExperience.find(
-    ({ href }) => href === `/work/${project.slug}`,
-  )?.status;
+  const status = projectStatuses[project.slug];
   const facts = [
     { label: "Role", value: project.role ?? discipline },
     { label: "Project type", value: project.kind },
@@ -116,7 +117,7 @@ export default async function ProjectPage({
         share="portfolio-detail"
       >
         <div>
-          <ProjectMedia project={project} placement="detail" />
+          <ProjectMedia project={project} />
         </div>
       </PortfolioTransition>
       <div className="grid gap-8 px-[0.6rem] pt-6 pb-[0.6rem]">
@@ -136,9 +137,7 @@ export default async function ProjectPage({
             target="_blank"
             rel="noreferrer"
           >
-            {project.slug === "hydra-launcher"
-              ? "View on GitHub"
-              : "Visit project"}
+            Visit project
             <Icon name="external" size={17} />
           </a>
         </section>

@@ -16,7 +16,6 @@
   --color-portfolio-design-soft: #ff9f81;
   --color-portfolio-engineering-soft: #a9baff;
   --color-portfolio-underline: #776679;
-  --color-portfolio-hire: #2745d8;
   --spacing-portfolio-gap: clamp(1rem, 1.5vw, 1.75rem);
   --spacing-portfolio-inset: clamp(1rem, 1.6vw, 1.75rem);
   --spacing-portfolio-shell: clamp(0.625rem, 0.8vw, 1rem);
@@ -380,4 +379,85 @@ body:has(.portfolio-shell) {
 .code-block .shiki code {
   display: grid;
   min-width: max-content;
+}
+
+.portfolio-project-grid {
+  --project-gap: clamp(0.875rem, 1.2vw, 1rem);
+  gap: var(--project-gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: calc((100cqw - 2 * var(--project-gap)) / 3);
+}
+
+@media (width >= 640px) {
+  .portfolio-project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - 5 * var(--project-gap)) / 6);
+  }
+}
+
+@media (width >= 1180px) {
+  .portfolio-project-grid:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - 8 * var(--project-gap)) / 9);
+  }
+}
+
+.portfolio-project-card {
+  --project-label-height: 3.25rem;
+  --project-spring: linear(
+    0,
+    0.2 10%,
+    0.61 21%,
+    0.91 33%,
+    1.035 46%,
+    1.045 54%,
+    1.02 66%,
+    1
+  );
+}
+
+.portfolio-project-art {
+  clip-path: inset(0 0 var(--project-label-height) round 0.8rem);
+}
+
+.portfolio-project-info {
+  height: var(--project-label-height);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-project-card:not(:hover, :focus-within) .portfolio-project-art {
+    clip-path: inset(0 round 0.8rem);
+  }
+
+  .portfolio-project-card:not(:hover, :focus-within)
+    :is(.portfolio-project-info, .portfolio-project-visit) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portfolio-project-art {
+      transition: clip-path 360ms var(--project-spring);
+    }
+
+    .portfolio-project-info,
+    .portfolio-project-visit {
+      transition:
+        translate 320ms var(--project-spring),
+        opacity 130ms ease-out;
+    }
+
+    .portfolio-project-card:not(:hover, :focus-within) .portfolio-project-info {
+      translate: 0 0.6rem;
+    }
+
+    .portfolio-project-card:not(:hover, :focus-within)
+      .portfolio-project-visit {
+      translate: 0 -0.35rem;
+    }
+
+    .portfolio-project-card:is(:hover, :focus-within) .portfolio-project-info {
+      transition-delay: 65ms;
+    }
+  }
 }

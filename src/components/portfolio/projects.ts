@@ -18,9 +18,58 @@ export type Project = {
   deliverables: string;
   role?: string;
   overview: string;
+  tile?: {
+    year: number;
+    logo?: string;
+    image?: StaticImageData;
+    wordmark?: StaticImageData;
+    background?: string;
+    imagePosition?: "bottom";
+  };
 };
 
+export type FeaturedProject = Project & { tile: NonNullable<Project["tile"]> };
+
 export const projects: Project[] = [
+  {
+    slug: "hydra-launcher",
+    name: "Hydra Launcher",
+    kind: "Open-source contribution",
+    discipline: "engineering",
+    image: hydra,
+    href: "https://hydralauncher.gg/",
+    tone: "mint",
+    tile: {
+      year: 2024,
+      logo: "/projects/hydra-logo.svg",
+      background: "#000",
+    },
+    description: "An open-source desktop launcher for PC games.",
+    role: "Open-source contributor",
+    deliverables: "Open-source contributions to the desktop launcher",
+    overview:
+      "I contributed to Hydra Launcher, an open-source project that brings a PC game library into a desktop app. The source and contribution history are available on GitHub.",
+  },
+  {
+    slug: "cursor-easy",
+    name: "CursorEasy",
+    kind: "Windows app",
+    discipline: "engineering",
+    image: cursorEasy,
+    href: "https://github.com/ctrlcat0x/CursorEasy",
+    tone: "lilac",
+    tile: {
+      year: 2026,
+      logo: "/projects/cursoreasy-logo.svg",
+      background: "#f4dda0",
+    },
+    description:
+      "A portable Windows app for finding and applying cursor packs.",
+    role: "Design and development",
+    deliverables: "Cursor pack gallery, previews, and Windows cursor controls",
+    overview:
+      "CursorEasy lets you browse and preview cursor packs, save your favourites, and apply a pack to Windows. It can also restore your previous cursor scheme.",
+  },
   {
     slug: "spider-ui",
     name: "Spider UI",
@@ -29,6 +78,7 @@ export const projects: Project[] = [
     image: spider,
     href: "https://spiderui.vercel.app/",
     tone: "rose",
+    tile: { year: 2026, image: spiderCard },
     description: "Animated components that give interfaces more character.",
     role: "Component design and development",
     deliverables: "Animated UI components and documentation",
@@ -43,24 +93,15 @@ export const projects: Project[] = [
     image: cartographer,
     href: "https://cartographerweb.vercel.app/",
     tone: "peach",
+    tile: {
+      year: 2026,
+      wordmark: cartographerWordmark,
+      background: "#100707",
+    },
     description: "A visual editor for composing and styling shareable cards.",
     deliverables: "Card editor with layout, typography, and color controls",
     overview:
       "Cartographer brings layout, typography, and color controls alongside a live canvas, so you can see what each edit does while composing a card.",
-  },
-  {
-    slug: "hydra-launcher",
-    name: "Hydra Launcher",
-    kind: "Open-source contribution",
-    discipline: "engineering",
-    image: hydra,
-    href: "https://github.com/hydralauncher/hydra",
-    tone: "mint",
-    description: "An open-source desktop launcher for PC games.",
-    role: "Open-source contributor",
-    deliverables: "Open-source contributions to the desktop launcher",
-    overview:
-      "I contributed to Hydra Launcher, an open-source project that brings a PC game library into a desktop app. The source and contribution history are available on GitHub.",
   },
   {
     slug: "wallzilla",
@@ -70,6 +111,12 @@ export const projects: Project[] = [
     image: wallzilla,
     href: "https://getwallzilla.vercel.app/",
     tone: "sky",
+    tile: {
+      year: 2026,
+      image: wallzillaCard,
+      imagePosition: "bottom",
+      background: "#16181c",
+    },
     description: "A wallpaper app built for the Mac.",
     deliverables: "A dedicated wallpaper app for macOS",
     overview:
@@ -96,9 +143,10 @@ export function readFilter(value?: string | string[]): Filter {
 }
 
 export function filterProjects(filter: Filter) {
-  return filter === "all"
-    ? projects
-    : projects.filter((project) => project.discipline === filter);
+  return projects.filter(
+    (project): project is FeaturedProject =>
+      !!project.tile && (filter === "all" || project.discipline === filter),
+  );
 }
 
 export function filterQuery(filter: Filter) {
@@ -107,7 +155,11 @@ export function filterQuery(filter: Filter) {
 
 import type { StaticImageData } from "next/image";
 import cartographer from "../../../public/projects/cartographer.png";
+import cartographerWordmark from "../../../public/projects/cartographer-wordmark.png";
+import cursorEasy from "../../../public/projects/cursoreasy.png";
 import hydra from "../../../public/projects/hydra.png";
 import spider from "../../../public/projects/spiderui.png";
+import spiderCard from "../../../public/projects/spiderui-card.png";
 import wallzilla from "../../../public/projects/wallzilla.png";
+import wallzillaCard from "../../../public/projects/wallzilla-card.png";
 import watanuki from "../../../public/projects/watanuki.png";
