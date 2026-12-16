@@ -55,6 +55,9 @@ export function AboutGallery() {
       target.current ?? Math.round(track.scrollLeft / track.clientWidth);
     const next = Math.max(0, Math.min(slides.length + 1, position + direction));
     target.current = next;
+    // Update the counter with the click; the scroll end event would lag behind
+    // the smooth scroll and leave the badge showing the previous slide.
+    setIndex((next - 1 + slides.length) % slides.length);
     track.scrollTo({ left: next * track.clientWidth, behavior: "auto" });
   }
 

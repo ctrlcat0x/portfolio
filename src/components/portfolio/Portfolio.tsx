@@ -87,15 +87,12 @@ export function PortfolioFrame({
 }: {
   sidebar: ReactNode;
   children: ReactNode;
-  layout?: "portfolio" | "project" | "playground" | "about";
+  layout?: "portfolio" | "project" | "playground";
 }) {
   return (
     <div
       className={cn(
-        "portfolio-shell relative grid h-dvh bg-portfolio-canvas text-sm/normal text-portfolio-text scheme-light selection:bg-portfolio-design-soft selection:text-portfolio-text portfolio-mobile:flex portfolio-mobile:h-auto portfolio-mobile:min-h-dvh portfolio-mobile:flex-col **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-portfolio-design",
-        layout === "about"
-          ? "grid-cols-[minmax(0,26fr)_minmax(0,74fr)] gap-6 px-[max(1.5rem,calc((100%-100rem)/2))] py-6 [--color-portfolio-canvas:#e8e9f0] [--color-portfolio-panel:#f5f6f8] portfolio-mobile:gap-portfolio-shell portfolio-mobile:p-portfolio-shell"
-          : "gap-portfolio-shell p-portfolio-shell",
+        "portfolio-shell relative grid h-dvh bg-portfolio-canvas text-sm/normal text-portfolio-text scheme-light selection:bg-portfolio-design-soft selection:text-portfolio-text portfolio-mobile:flex portfolio-mobile:h-auto portfolio-mobile:min-h-dvh portfolio-mobile:flex-col **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-portfolio-design gap-portfolio-shell p-portfolio-shell",
         layout === "project" && "grid-cols-[minmax(18rem,1fr)_minmax(0,3fr)]",
         (layout === "portfolio" || layout === "playground") &&
           "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]",
@@ -125,10 +122,7 @@ export function PortfolioFrame({
       >
         <main
           className={cn(
-            "min-h-0 min-w-0 overflow-auto overscroll-contain scroll-p-portfolio-inset rounded-2xl bg-portfolio-panel portfolio-mobile:scroll-mt-17 portfolio-mobile:overflow-visible",
-            layout === "about"
-              ? "p-6 portfolio-mobile:p-portfolio-inset"
-              : "p-portfolio-inset",
+            "min-h-0 min-w-0 overflow-auto overscroll-contain scroll-p-portfolio-inset rounded-2xl bg-portfolio-panel portfolio-mobile:scroll-mt-17 portfolio-mobile:overflow-visible p-portfolio-inset",
             layout === "playground" &&
               "flex flex-col overflow-hidden p-0! portfolio-mobile:overflow-hidden",
             menuBlur,

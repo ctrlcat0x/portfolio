@@ -61,7 +61,6 @@ const disciplineDot =
 export default function AboutPage() {
   return (
     <PortfolioFrame
-      layout="about"
       sidebar={
         <>
           <SidebarNav next={{ label: "Playground" }} />
@@ -120,7 +119,7 @@ export default function AboutPage() {
       <section
         id="about"
         aria-labelledby="portfolio-content-heading"
-        className="grid items-stretch gap-8 min-[72rem]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+        className="grid items-stretch gap-8 min-[72rem]:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]"
       >
         <div className="flex flex-col justify-between gap-6 text-base/relaxed">
           <h2 id="portfolio-content-heading" className="text-sm font-semibold">
