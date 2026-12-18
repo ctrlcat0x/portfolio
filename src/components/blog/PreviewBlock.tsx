@@ -18,7 +18,7 @@ export default function PreviewBlock({ children, caption }: PreviewBlockProps) {
         {children}
       </div>
       {caption && (
-        <figcaption className="mt-3 text-center text-sm text-muted-foreground">
+        <figcaption className="mt-3 text-center text-sm leading-relaxed text-muted-foreground">
           {caption}
         </figcaption>
       )}

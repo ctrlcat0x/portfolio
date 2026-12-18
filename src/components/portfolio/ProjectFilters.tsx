@@ -47,7 +47,7 @@ export function PortfolioLinks({ onNavigate }: { onNavigate?: () => void }) {
     "inline-flex items-center gap-1 hover:text-portfolio-design",
     inMenu
       ? "min-h-11 justify-between px-[0.65rem]"
-      : "font-mono text-[0.92em] uppercase underline decoration-portfolio-underline underline-offset-[0.2em]",
+      : "font-mono text-[0.92em] font-semibold tracking-[0.03em] uppercase underline decoration-portfolio-underline underline-offset-[0.2em]",
   );
   return (
     <nav
@@ -144,7 +144,7 @@ export function ProjectFilters({
       </div>
       <div className="hidden portfolio-mobile:block">
         <button
-          className="inline-flex min-h-11 cursor-pointer items-center gap-[0.6rem] rounded-full bg-portfolio-panel px-[0.9rem] py-[0.38rem] text-[0.78rem] font-medium whitespace-nowrap shadow-[0_0.25rem_0.9rem_rgb(0_0_0_/_25%)] hover:bg-portfolio-raised"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-[0.6rem] rounded-full bg-portfolio-panel px-[0.9rem] py-[0.38rem] text-[0.78rem] font-semibold tracking-[-0.005em] whitespace-nowrap shadow-[0_0.25rem_0.9rem_rgb(0_0_0_/_25%)] hover:bg-portfolio-raised"
           type="button"
           popoverTarget="portfolio-menu"
           aria-label={`Project filters and links, ${filterNames[filter]}`}

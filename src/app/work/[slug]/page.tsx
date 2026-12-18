@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageLinks } from "@/components/portfolio/PageLinks";
 import {
-  ContentHeader,
-  Overview,
   PortfolioFrame,
   ProjectMedia,
   SidebarHeading,
@@ -11,6 +9,10 @@ import {
   SidebarPanel,
 } from "@/components/portfolio/Portfolio";
 import { PortfolioTransition } from "@/components/portfolio/PortfolioTransition";
+import {
+  ProjectIntro,
+  ProjectStory,
+} from "@/components/portfolio/ProjectDetail";
 import { projectStatuses } from "@/components/portfolio/profile";
 import {
   disciplines,
@@ -19,18 +21,12 @@ import {
   projects,
   readFilter,
 } from "@/components/portfolio/projects";
-import { Icon } from "@/components/ui/icon";
 import { pageMetadata } from "@/lib/site";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ filter?: string | string[] }>;
 };
-
-const projectLinks = [
-  { href: "#overview", label: "Overview" },
-  { href: "#project-link", label: "Project link" },
-];
 
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
@@ -78,6 +74,14 @@ export default async function ProjectPage({
     ...(status ? [{ label: "Status", value: status }] : []),
     { label: "Deliverables", value: project.deliverables },
   ];
+  const projectLinks = [
+    { href: "#about", label: "About" },
+    ...(project.detail.highlights
+      ? [{ href: "#highlights", label: "Highlights" }]
+      : []),
+    { href: "#status", label: "Status" },
+    { href: "#links", label: "Links" },
+  ];
 
   return (
     <PortfolioFrame
@@ -111,36 +115,15 @@ export default async function ProjectPage({
         </>
       }
     >
-      <ContentHeader title={project.name} note={project.kind} />
-      <PortfolioTransition
-        name="portfolio-detail-slot"
-        share="portfolio-detail"
-      >
-        <div>
-          <ProjectMedia project={project} />
-        </div>
-      </PortfolioTransition>
-      <div className="grid gap-8 px-[0.6rem] pt-6 pb-[0.6rem]">
-        <Overview id="overview" title="Overview" lede={project.description}>
-          <p>{project.overview}</p>
-        </Overview>
-        <section
-          id="project-link"
-          className="border-t border-portfolio-line pt-[1.1rem]"
+      <div className="grid gap-7">
+        <ProjectIntro project={project} />
+        <PortfolioTransition
+          name="portfolio-detail-slot"
+          share="portfolio-detail"
         >
-          <h2 className="font-[550] text-portfolio-engineering">
-            Project link
-          </h2>
-          <a
-            className="mt-[0.7rem] inline-flex min-h-11 items-center gap-3 rounded-full border border-portfolio-line bg-portfolio-raised px-[0.85rem] py-[0.55rem] hover:border-portfolio-design hover:text-portfolio-design"
-            href={project.href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Visit project
-            <Icon name="external" size={17} />
-          </a>
-        </section>
+          <ProjectMedia project={project} />
+        </PortfolioTransition>
+        <ProjectStory project={project} />
       </div>
     </PortfolioFrame>
   );

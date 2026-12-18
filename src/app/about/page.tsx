@@ -80,7 +80,10 @@ export default function AboutPage() {
           />
           <SidebarPanel>
             <section aria-labelledby="about-education" className="w-full">
-              <h2 id="about-education" className="font-semibold">
+              <h2
+                id="about-education"
+                className="font-[650] tracking-[-0.01em]"
+              >
                 Education
               </h2>
               <p className="mt-2">Panjab University</p>
@@ -94,7 +97,7 @@ export default function AboutPage() {
               </ul>
             </section>
             <section aria-labelledby="about-skills" className="w-full">
-              <h2 id="about-skills" className="font-semibold">
+              <h2 id="about-skills" className="font-[650] tracking-[-0.01em]">
                 Skills
               </h2>
               <ul className="mt-2 grid gap-1">
@@ -122,7 +125,10 @@ export default function AboutPage() {
         className="grid items-stretch gap-8 min-[72rem]:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]"
       >
         <div className="flex flex-col justify-between gap-6 text-base/relaxed">
-          <h2 id="portfolio-content-heading" className="text-sm font-semibold">
+          <h2
+            id="portfolio-content-heading"
+            className="text-[0.95rem] font-[650] tracking-[-0.015em]"
+          >
             Why <span className="text-portfolio-design">product design</span>{" "}
             and{" "}
             <span className="text-portfolio-engineering">
@@ -131,7 +137,7 @@ export default function AboutPage() {
             ?
           </h2>
           <p>
-            <strong className="font-semibold">
+            <strong className="font-[650]">
               I’m Sahil Rana, a design engineer based in Chandigarh, India.
             </strong>{" "}
             I design products and build them too. Working across both
@@ -162,7 +168,7 @@ export default function AboutPage() {
         aria-labelledby="about-experience"
         className="mt-11"
       >
-        <h2 id="about-experience" className="font-semibold">
+        <h2 id="about-experience" className="font-[650] tracking-[-0.01em]">
           Work experience
         </h2>
         <ul className="mt-3 divide-y divide-portfolio-line border-y border-portfolio-line">
@@ -171,7 +177,7 @@ export default function AboutPage() {
               key={company}
               className="grid min-h-11 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 portfolio-narrow:grid-cols-1"
             >
-              <span className="font-medium">{company}</span>
+              <span className="font-[600] tracking-[-0.005em]">{company}</span>
               <span className={disciplineDot} data-discipline={discipline}>
                 {role}
               </span>
@@ -184,12 +190,15 @@ export default function AboutPage() {
       </section>
 
       <section id="services" aria-labelledby="about-services" className="mt-11">
-        <h2 id="about-services" className="font-semibold">
+        <h2 id="about-services" className="font-[650] tracking-[-0.01em]">
           Services
         </h2>
         <ul className="mt-3 grid grid-cols-3 gap-3 portfolio-narrow:grid-cols-2">
           {services.map((service) => (
-            <li className="rounded-xl bg-portfolio-canvas p-4" key={service}>
+            <li
+              className="rounded-xl bg-portfolio-canvas p-4 font-[450]"
+              key={service}
+            >
               {service}
             </li>
           ))}

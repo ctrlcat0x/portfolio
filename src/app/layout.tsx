@@ -1,17 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "allo-font/friendly";
 import { pageMetadata, person, siteUrl } from "@/lib/site";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -30,9 +20,9 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className="bg-[#111] scroll-smooth [font-optical-sizing:auto] has-[.portfolio-shell]:bg-portfolio-canvas motion-reduce:scroll-auto"
     >
-      <body className="font-sans antialiased">
+      <body className="min-w-80 bg-background font-sans text-foreground antialiased selection:bg-[#171717] selection:text-white has-[.portfolio-shell]:bg-portfolio-canvas has-[.portfolio-shell]:text-portfolio-text">
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",

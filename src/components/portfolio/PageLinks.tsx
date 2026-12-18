@@ -187,7 +187,9 @@ export function PageLinks({
 
   return (
     <nav aria-label="On this page" className={cn("grid w-full", className)}>
-      <span className="mb-1.5 font-medium">On this page</span>
+      <span className="mb-1.5 font-semibold tracking-[-0.005em]">
+        On this page
+      </span>
       <div className="relative">
         <motion.span
           aria-hidden="true"
@@ -210,7 +212,7 @@ export function PageLinks({
             >
               <a
                 aria-current={href === active ? "location" : undefined}
-                className="block w-fit rounded-sm py-0.5 text-portfolio-quiet hover:text-portfolio-text aria-[current=location]:font-medium aria-[current=location]:text-portfolio-text motion-safe:transition-colors"
+                className="block w-fit rounded-sm py-0.5 text-portfolio-quiet tracking-[-0.003em] hover:text-portfolio-text aria-[current=location]:font-medium aria-[current=location]:text-portfolio-text motion-safe:transition-colors"
                 href={href}
                 onClick={() => setActive(href)}
                 onKeyDown={(event) => navigateWithKeys(event, index)}

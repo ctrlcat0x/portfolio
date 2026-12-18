@@ -16,10 +16,66 @@
   --color-portfolio-design-soft: #ff9f81;
   --color-portfolio-engineering-soft: #a9baff;
   --color-portfolio-underline: #776679;
-  --spacing-portfolio-gap: clamp(1rem, 1.5vw, 1.75rem);
   --spacing-portfolio-inset: clamp(1rem, 1.6vw, 1.75rem);
   --spacing-portfolio-shell: clamp(0.625rem, 0.8vw, 1rem);
   --ease-portfolio: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --ease-card-tilt: cubic-bezier(0.3, 1.25, 0.45, 1);
+  /* Underdamped spring: fast fall, a small overshoot, settled by ~85%. */
+  --ease-card-drop: linear(
+    0 0%,
+    0.0998 4.2%,
+    0.2981 8.3%,
+    0.5026 12.5%,
+    0.6741 16.7%,
+    0.8021 20.8%,
+    0.8896 25%,
+    0.9452 29.2%,
+    0.9778 33.3%,
+    0.9952 37.5%,
+    1.0032 41.7%,
+    1.006 45.8%,
+    1.0061 50%,
+    1.0051 54.2%,
+    1.0038 58.3%,
+    1.0026 62.5%,
+    1.0016 66.7%,
+    1.001 70.8%,
+    1.0005 75%,
+    1.0002 79.2%,
+    1.0001 83.3%,
+    1 87.5%,
+    1 91.7%,
+    1 95.8%,
+    1 100%
+  );
+  /* Looser spring so cards wobble past upright before settling. */
+  --ease-card-spin: linear(
+    0 0%,
+    0.0785 4.2%,
+    0.2646 8.3%,
+    0.4937 12.5%,
+    0.7173 16.7%,
+    0.9045 20.8%,
+    1.0405 25%,
+    1.1233 29.2%,
+    1.1593 33.3%,
+    1.1594 37.5%,
+    1.1361 41.7%,
+    1.101 45.8%,
+    1.0633 50%,
+    1.0294 54.2%,
+    1.0031 58.3%,
+    0.9854 62.5%,
+    0.976 66.7%,
+    0.9734 70.8%,
+    0.9756 75%,
+    0.9806 79.2%,
+    0.9867 83.3%,
+    0.9926 87.5%,
+    0.9976 91.7%,
+    1.0012 95.8%,
+    1.0033 100%
+  );
 }
 
 :root {
@@ -45,8 +101,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-card: var(--card);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Allo", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -59,27 +115,14 @@
     display: none;
   }
 
-  body {
-    background: var(--background);
-    color: var(--foreground);
-    min-width: 20rem;
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
   }
-
-  html {
-    background: #111;
-    scroll-behavior: smooth;
-  }
-}
-
-::selection {
-  background: #171717;
-  color: #ffffff;
-}
-
-html:has(.portfolio-shell),
-body:has(.portfolio-shell) {
-  background: var(--color-portfolio-canvas);
-  color-scheme: light;
 }
 
 ::view-transition {
@@ -129,15 +172,42 @@ body:has(.portfolio-shell) {
   }
 
   [data-portfolio-reveal="card"] {
-    --reveal-delay: 95ms;
+    /* --card-order counts up from the last card, so the bottom row lands first. */
+    --card-order: 0;
+    --card-fall-duration: 1080ms;
+    --card-drop: calc(-200dvh - 100%);
+    --reveal-delay: calc(90ms + var(--card-order) * 70ms);
+    --reveal-y: var(--card-drop);
+    --reveal-scale: 0.96;
+    --reveal-rotate: -4.5deg;
+    transition:
+      opacity 220ms var(--ease-portfolio) var(--reveal-delay, 0ms),
+      translate var(--card-fall-duration) var(--ease-card-drop)
+      var(--reveal-delay, 0ms),
+      rotate var(--card-fall-duration) var(--ease-card-spin)
+      var(--reveal-delay, 0ms),
+      scale var(--card-fall-duration) var(--ease-card-drop)
+      var(--reveal-delay, 0ms),
+      filter 180ms var(--ease-portfolio),
+      transform 650ms var(--ease-card-tilt);
   }
 
   [data-portfolio-reveal="card"]:nth-child(even) {
-    --reveal-delay: 130ms;
+    --reveal-rotate: 4.5deg;
   }
 
-  [data-portfolio-reveal="card"]:nth-child(n + 3) {
-    --reveal-delay: 165ms;
+  @media (width <= 960px) {
+    [data-portfolio-reveal="card"] {
+      /* No scroll clip on mobile, so keep the drop just above the card slot. */
+      --card-fall-duration: 900ms;
+      --card-drop: -3rem;
+      --reveal-delay: calc(60ms + var(--card-order) * 55ms);
+      --reveal-rotate: -3deg;
+    }
+
+    [data-portfolio-reveal="card"]:nth-child(even) {
+      --reveal-rotate: 3deg;
+    }
   }
 
   /* biome-ignore lint/correctness/noUnknownPseudoClass: Browser view-transition state. */
@@ -150,6 +220,10 @@ body:has(.portfolio-shell) {
       opacity: 0;
       translate: var(--reveal-x, 0) var(--reveal-y, 0.65rem);
       scale: var(--reveal-scale, 1);
+    }
+
+    [data-portfolio-reveal="card"] {
+      rotate: var(--reveal-rotate, 0deg);
     }
   }
 
@@ -274,190 +348,5 @@ body:has(.portfolio-shell) {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-.code-block .shiki {
-  overflow-x: auto;
-  padding: 1.25rem;
-  font-family: var(--font-geist-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
-}
-
-.prose-blog h2 {
-  margin-top: 2.75rem;
-  margin-bottom: 0.875rem;
-  scroll-margin-top: 2rem;
-  color: var(--foreground);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.prose-blog h3 {
-  margin-top: 1.75rem;
-  margin-bottom: 0.625rem;
-  scroll-margin-top: 2rem;
-  color: var(--foreground);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.prose-blog p,
-.prose-blog li {
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.8;
-}
-
-.prose-blog p,
-.prose-blog ul,
-.prose-blog ol {
-  margin-bottom: 1rem;
-}
-
-.prose-blog hr {
-  margin: 2.5rem 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-}
-
-.prose-blog strong {
-  color: var(--foreground);
-  font-weight: 600;
-}
-
-.prose-blog ul,
-.prose-blog ol {
-  padding-left: 1.5rem;
-}
-
-.prose-blog ul {
-  list-style: disc;
-}
-
-.prose-blog ol {
-  list-style: decimal;
-}
-
-.prose-blog blockquote {
-  margin: 1.75rem 0;
-  border-inline-start: 2px solid var(--border);
-  padding-inline-start: 1.125rem;
-  color: var(--muted);
-  font-style: italic;
-}
-
-.prose-blog a {
-  color: var(--foreground);
-  text-decoration: underline;
-  text-decoration-color: var(--border);
-  text-underline-offset: 3px;
-  transition: text-decoration-color 150ms;
-}
-
-.prose-blog a:hover {
-  text-decoration-color: var(--foreground);
-}
-
-.prose-blog :not(pre) > code {
-  border-radius: 0.3em;
-  background: var(--muted-surface);
-  padding: 0.15em 0.45em;
-  color: var(--foreground);
-  font-family: var(--font-geist-mono);
-  font-size: 0.8125em;
-}
-
-.code-block .shiki code {
-  display: grid;
-  min-width: max-content;
-}
-
-.portfolio-project-grid {
-  --project-gap: clamp(0.875rem, 1.2vw, 1rem);
-  gap: var(--project-gap);
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: calc((100cqw - 2 * var(--project-gap)) / 3);
-}
-
-@media (width >= 640px) {
-  .portfolio-project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: calc((100cqw - 5 * var(--project-gap)) / 6);
-  }
-}
-
-@media (width >= 1180px) {
-  .portfolio-project-grid:has(> :nth-child(3)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: calc((100cqw - 8 * var(--project-gap)) / 9);
-  }
-}
-
-.portfolio-project-card {
-  --project-label-height: 3.25rem;
-  --project-spring: linear(
-    0,
-    0.2 10%,
-    0.61 21%,
-    0.91 33%,
-    1.035 46%,
-    1.045 54%,
-    1.02 66%,
-    1
-  );
-}
-
-.portfolio-project-art {
-  clip-path: inset(0 0 var(--project-label-height) round 0.8rem);
-}
-
-.portfolio-project-info {
-  height: var(--project-label-height);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .portfolio-project-card:not(:hover, :focus-within) .portfolio-project-art {
-    clip-path: inset(0 round 0.8rem);
-  }
-
-  .portfolio-project-card:not(:hover, :focus-within)
-    :is(.portfolio-project-info, .portfolio-project-visit) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .portfolio-project-art {
-      transition: clip-path 360ms var(--project-spring);
-    }
-
-    .portfolio-project-info,
-    .portfolio-project-visit {
-      transition:
-        translate 320ms var(--project-spring),
-        opacity 130ms ease-out;
-    }
-
-    .portfolio-project-card:not(:hover, :focus-within) .portfolio-project-info {
-      translate: 0 0.6rem;
-    }
-
-    .portfolio-project-card:not(:hover, :focus-within)
-      .portfolio-project-visit {
-      translate: 0 -0.35rem;
-    }
-
-    .portfolio-project-card:is(:hover, :focus-within) .portfolio-project-info {
-      transition-delay: 65ms;
-    }
   }
 }

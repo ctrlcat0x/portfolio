@@ -7,62 +7,89 @@ import { cn } from "@/lib/utils";
 import { Mascots } from "./Mascots";
 import { PortfolioTransition } from "./PortfolioTransition";
 import { portfolioEmail } from "./profile";
-import type { Discipline, FeaturedProject, Project } from "./projects";
+import {
+  type Discipline,
+  disciplines,
+  type FeaturedProject,
+  type Project,
+  projectTones,
+} from "./projects";
 
 const navPill =
-  "inline-flex min-h-10 items-center gap-1.5 rounded-full bg-portfolio-panel px-2.5 py-1.5 font-mono text-[0.67rem] font-medium whitespace-nowrap uppercase hover:bg-portfolio-raised motion-safe:transition-colors";
+  "inline-flex min-h-10 items-center gap-1.5 rounded-full bg-portfolio-panel px-2.5 py-1.5 font-mono text-[0.67rem] font-semibold tracking-[0.04em] whitespace-nowrap uppercase hover:bg-portfolio-raised motion-safe:transition-colors";
 const menuBlur =
   "portfolio-menu-open:blur-[3px] portfolio-mobile:motion-safe:transition-[filter] portfolio-mobile:motion-safe:duration-180 portfolio-mobile:motion-safe:ease-portfolio";
 
 const contactLinks = [
   {
+    name: "X",
+    handle: "@ctrlcat0x",
+    href: "https://x.com/ctrlcat0x",
+    icon: "x",
+  },
+  {
+    name: "GitHub",
+    handle: "ctrlcat0x",
+    href: "https://github.com/ctrlcat0x",
+    icon: "github",
+  },
+  {
     name: "Email",
+    handle: portfolioEmail,
     href: `mailto:${portfolioEmail}`,
     icon: "email",
   },
-  { name: "GitHub", href: "https://github.com/ctrlcat0x", icon: "github" },
-  { name: "X", href: "https://x.com/ctrlcat0x", icon: "x" },
-  { name: "Résumé", href: "/Sahil Rana Resume.pdf", icon: "document" },
+  {
+    name: "Resume",
+    handle: ".pdf",
+    href: "/Sahil Rana Resume.pdf",
+    icon: "document",
+  },
 ] as const;
 
 export function ContactLinks({
-  variant = "icons",
+  variant = "rows",
 }: {
-  variant?: "icons" | "menu" | "footer";
+  variant?: "rows" | "menu";
 }) {
-  const labels = variant === "menu";
-  const footer = variant === "footer";
+  const menu = variant === "menu";
 
   return (
     <nav
       aria-label="Contact links"
       className={
-        labels
+        menu
           ? "mt-[0.6rem] grid border-t border-portfolio-line pt-[0.55rem]"
-          : cn("flex flex-wrap items-center", !footer && "gap-[0.35rem]")
+          : "grid w-full grid-cols-[minmax(0,1fr)]"
       }
     >
-      {contactLinks.map(({ name, href, icon }) => (
+      {contactLinks.map(({ name, handle, href, icon }) => (
         <a
           key={name}
           href={href}
-          aria-label={name}
+          aria-label={menu ? name : undefined}
           className={
-            footer
-              ? "grid size-10 place-items-center rounded-md hover:bg-white/10 hover:text-portfolio-design-soft focus-visible:outline-portfolio-design-soft!"
-              : cn(
-                  "hover:text-portfolio-design",
-                  labels
-                    ? "flex min-h-11 items-center gap-[0.7rem] px-[0.65rem]"
-                    : "grid size-9 place-items-center rounded-full border border-portfolio-line text-portfolio-quiet hover:border-current",
-                )
+            menu
+              ? "flex min-h-11 items-center gap-[0.7rem] px-[0.65rem] hover:text-portfolio-design"
+              : "-mx-2 flex min-h-9 min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-portfolio-raised motion-safe:transition-colors"
           }
-          title={name}
+          title={menu ? name : handle}
           target={name === "Email" ? undefined : "_blank"}
           rel={name === "Email" ? undefined : "noreferrer"}
         >
-          <Icon name={icon} size={17} />
-          {labels && <span>{name}</span>}
+          {menu ? (
+            <>
+              <Icon name={icon} size={17} />
+              <span>{name}</span>
+            </>
+          ) : (
+            <>
+              <span className="shrink-0 font-medium">{name}</span>
+              <span className="min-w-0 truncate text-[0.8125rem] text-portfolio-quiet">
+                {handle}
+              </span>
+            </>
+          )}
         </a>
       ))}
     </nav>
@@ -71,11 +98,8 @@ export function ContactLinks({
 
 export function SidebarFooter() {
   return (
-    <footer className="flex w-full flex-wrap items-center justify-between">
-      <small className="py-1 text-[0.7rem] whitespace-nowrap">
-        © {new Date().getUTCFullYear()} Sahil Rana
-      </small>
-      <ContactLinks variant="footer" />
+    <footer className="flex w-full flex-col gap-1">
+      <ContactLinks />
     </footer>
   );
 }
@@ -92,7 +116,7 @@ export function PortfolioFrame({
   return (
     <div
       className={cn(
-        "portfolio-shell relative grid h-dvh bg-portfolio-canvas text-sm/normal text-portfolio-text scheme-light selection:bg-portfolio-design-soft selection:text-portfolio-text portfolio-mobile:flex portfolio-mobile:h-auto portfolio-mobile:min-h-dvh portfolio-mobile:flex-col **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-portfolio-design gap-portfolio-shell p-portfolio-shell",
+        "portfolio-shell relative grid h-dvh bg-portfolio-canvas text-sm/normal text-portfolio-text scheme-light selection:bg-portfolio-design-soft selection:text-portfolio-text portfolio-mobile:flex portfolio-mobile:h-auto portfolio-mobile:min-h-dvh portfolio-mobile:flex-col **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-portfolio-design gap-portfolio-shell px-portfolio-shell py-portfolio-shell min-[961px]:px-[4vw] min-[1280px]:px-[10vw]",
         layout === "project" && "grid-cols-[minmax(18rem,1fr)_minmax(0,3fr)]",
         (layout === "portfolio" || layout === "playground") &&
           "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]",
@@ -160,14 +184,14 @@ export function SidebarHeading({
     >
       <h1
         data-portfolio-reveal="heading"
-        className="text-[clamp(2rem,3.05vw,2.85rem)] leading-[1.02] font-[625] tracking-[-0.065em] text-balance portfolio-mobile:text-[clamp(2.65rem,8vw,3.6rem)]"
+        className="text-[clamp(2rem,3.05vw,2.85rem)] leading-[1.03] font-[650] tracking-[-0.04em] text-balance portfolio-mobile:text-[clamp(2.65rem,8vw,3.6rem)]"
       >
         {title}
       </h1>
       {subtitle && (
         <p
           data-portfolio-reveal="subtitle"
-          className="mt-2 text-portfolio-quiet"
+          className="mt-2 text-[0.9rem] font-[450] tracking-[-0.005em] text-portfolio-quiet"
         >
           {subtitle}
         </p>
@@ -182,7 +206,7 @@ export function SidebarPanel({ children }: { children: ReactNode }) {
     <div
       data-portfolio-reveal="panel"
       className={cn(
-        "relative z-1 flex min-h-min flex-1 flex-col items-start gap-5 rounded-2xl bg-portfolio-panel p-portfolio-inset portfolio-mobile:gap-4",
+        "relative pb-4 z-1 flex min-h-min flex-1 flex-col items-start gap-5 rounded-2xl bg-portfolio-panel p-portfolio-inset portfolio-mobile:gap-4",
         menuBlur,
       )}
     >
@@ -272,13 +296,16 @@ export function ContentHeader({
       data-portfolio-reveal="heading"
       className="mb-[1.35rem] flex min-h-6 items-baseline justify-between gap-4"
     >
-      <h2 className="font-[550]" id="portfolio-content-heading">
+      <h2
+        className="font-mono text-[0.68rem] font-semibold tracking-[0.11em] text-portfolio-quiet uppercase"
+        id="portfolio-content-heading"
+      >
         {title}
       </h2>
       {note && (
         <span
           aria-live="polite"
-          className="whitespace-nowrap text-portfolio-quiet"
+          className="font-mono text-[0.62rem] font-medium tracking-[0.08em] whitespace-nowrap text-portfolio-quiet uppercase"
         >
           {note}
         </span>
@@ -305,9 +332,11 @@ export function Overview({
       id={id}
     >
       {title && (
-        <h2 className="font-[550] text-portfolio-engineering">{title}</h2>
+        <h2 className="font-semibold tracking-[-0.01em] text-portfolio-engineering">
+          {title}
+        </h2>
       )}
-      <p className="max-w-[33ch] text-[clamp(1.35rem,2.4vw,2.45rem)] leading-[1.18] font-[520] tracking-[-0.04em] text-balance text-portfolio-text">
+      <p className="max-w-[33ch] text-[clamp(1.35rem,2.4vw,2.45rem)] leading-[1.2] font-[500] tracking-[-0.025em] text-balance text-portfolio-text">
         {lede}
       </p>
       <div className="grid max-w-[68ch] gap-[0.8rem]">{children}</div>
@@ -315,188 +344,238 @@ export function Overview({
   );
 }
 
-const projectMats = {
-  rose: "bg-[#ed7aad]",
-  peach: "bg-[#dc9d76]",
-  mint: "bg-[#4db48f]",
-  sky: "bg-[#7ca6e7]",
-  lilac: "bg-[#a496dd]",
-} satisfies Record<Project["tone"], string>;
-
 export function ProjectMedia({ project }: { project: Project }) {
+  const url = new URL(project.href);
+  const address =
+    url.host.replace(/^www\./, "") +
+    (url.pathname === "/" ? "" : url.pathname.replace(/\/$/, ""));
+
   return (
     <PortfolioTransition
       name={`project-${project.slug}`}
       share="portfolio-media"
     >
-      <div
-        className={cn(
-          "grid aspect-[2.3] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-[0.8rem] p-[clamp(0.8rem,2.5vw,3rem)] portfolio-narrow:aspect-[1.45]",
-          projectMats[project.tone],
-        )}
-      >
-        <div
-          className="relative h-full w-auto max-w-full overflow-hidden rounded-[0.3rem] bg-[#111] shadow-[0_0.45rem_1.15rem_rgb(28_15_27/24%)]"
-          style={{
-            aspectRatio: `${project.image.width} / ${project.image.height}`,
-          }}
-        >
+      <figure className="overflow-hidden rounded-2xl bg-[#1b1b1e] p-1.5 pt-0 sm:pt-0 ring-1 ring-white/5 sm:p-2">
+        <div className="flex h-9 items-center gap-2 px-1 sm:h-10 sm:gap-3">
+          <span
+            aria-hidden="true"
+            className="flex shrink-0 items-center gap-1.5 pl-0.5"
+          >
+            <span className="size-2.5 rounded-full bg-white/25" />
+            <span className="size-2.5 rounded-full bg-white/25" />
+            <span className="size-2.5 rounded-full bg-white/25" />
+          </span>
+          <span className="mx-auto flex h-7 min-w-0 max-w-[min(58%,26rem)] flex-1 items-center justify-center gap-1.5 rounded-md bg-white/10 px-3 text-[0.7rem] font-[500] tracking-[0.005em] text-white/55 sm:text-[0.75rem]">
+            <Icon name="lock" size={11} className="shrink-0" />
+            <span className="truncate">{address}</span>
+          </span>
+          <a
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[0.7rem] font-[560] tracking-[0.005em] text-white/55 hover:bg-white/10 hover:text-white motion-safe:transition-colors sm:text-[0.75rem]"
+            href={project.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Visit
+            <Icon name="external" size={11} className="shrink-0" />
+          </a>
+        </div>
+        <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-[#101012] portfolio-narrow:aspect-[4/3]">
           <Image
-            className="object-contain"
+            className="object-cover object-top"
             src={project.image}
             alt={project.imageAlt ?? `${project.name} interface preview`}
             fill
             placeholder="blur"
             fetchPriority="high"
             loading="eager"
-            sizes="(max-width: 580px) 78vw, (max-width: 960px) 74vw, 56vw"
+            sizes="(max-width: 960px) 92vw, 60vw"
           />
         </div>
-      </div>
+      </figure>
     </PortfolioTransition>
   );
 }
-
-const galleryColors = {
-  rose: "bg-[#f4a8c0]",
-  peach: "bg-[#f4c682]",
-  mint: "bg-[#b8e4d1]",
-  sky: "bg-[#a8c7f4]",
-  lilac: "bg-[#d9d2fb]",
-} satisfies Record<Project["tone"], string>;
 
 export function ProjectCard({
   project,
   query,
   featured,
+  wide,
 }: {
   project: FeaturedProject;
   query: string;
   featured: boolean;
+  wide: boolean;
 }) {
-  const { name, slug, kind, description, image, href, tone, tile } = project;
+  const {
+    name,
+    slug,
+    description,
+    discipline,
+    role,
+    detail,
+    image,
+    tone,
+    tile,
+  } = project;
+  const artwork = tile.wordmark ? (
+    <Image
+      src={tile.wordmark}
+      alt=""
+      loading={featured ? "eager" : "lazy"}
+      sizes="(max-width: 639px) 70vw, 360px"
+      className="absolute top-1/2 left-1/2 h-auto w-[62%] max-w-72 -translate-1/2"
+    />
+  ) : tile.logo ? (
+    <Image
+      src={tile.logo}
+      alt=""
+      fill
+      unoptimized
+      loading={featured ? "eager" : "lazy"}
+      sizes="(max-width: 639px) 50vw, 220px"
+      className="object-contain p-[20%]"
+    />
+  ) : (
+    <Image
+      src={tile.image ?? image}
+      alt=""
+      fill
+      placeholder="blur"
+      loading={featured ? "eager" : "lazy"}
+      sizes={
+        wide ? "(max-width: 639px) 92vw, 56vw" : "(max-width: 639px) 92vw, 28vw"
+      }
+      className={cn(
+        "object-cover",
+        tile.imagePosition === "bottom" ? "object-bottom" : "object-top",
+      )}
+    />
+  );
 
   return (
-    <article className="portfolio-project-card relative isolate h-full">
+    <article
+      className={cn(
+        "group/card relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] p-[clamp(1.1rem,2.6cqw,1.85rem)] pb-0 text-white portfolio-mobile:rounded-[1.25rem]",
+        wide
+          ? "min-h-[26rem] portfolio-mobile:min-h-[23rem]"
+          : "min-h-[21rem] portfolio-mobile:min-h-[20rem]",
+      )}
+      style={{ backgroundColor: projectTones[tone] }}
+    >
+      <div className="flex items-center justify-between gap-2.5">
+        <span
+          className="shrink-0 rounded-full bg-white px-[clamp(0.6rem,1.5cqw,0.92rem)] py-[clamp(0.3rem,0.74cqw,0.48rem)] text-[clamp(0.64rem,1.28cqw,0.84rem)] leading-none font-[640] tracking-[0.005em] whitespace-nowrap"
+          style={{ color: projectTones[tone] }}
+        >
+          {detail.badge}
+        </span>
+        <span className="min-w-0 truncate text-right text-[clamp(0.64rem,1.24cqw,0.86rem)] leading-none font-[560] tracking-[0.002em] whitespace-nowrap text-white/95">
+          {tile.year} · {role ?? disciplines[discipline]}
+        </span>
+      </div>
+      <div className="pt-[clamp(1rem,2.5cqw,2rem)]">
+        <h3
+          className={cn(
+            "leading-[0.96] font-[750] tracking-[-0.032em] text-balance",
+            wide
+              ? "text-[clamp(2.25rem,7.2cqw,4.5rem)]"
+              : "text-[clamp(1.85rem,5.2cqw,3rem)]",
+          )}
+        >
+          {name}
+        </h3>
+        <p
+          className={cn(
+            "mt-[clamp(0.4rem,0.9cqw,0.75rem)] max-w-[46ch] leading-[1.24] font-[460] tracking-[-0.012em] text-white/90",
+            wide
+              ? "text-[clamp(0.98rem,2.65cqw,1.7rem)]"
+              : "text-[clamp(0.92rem,2.25cqw,1.4rem)]",
+          )}
+        >
+          {detail.tagline}
+        </p>
+      </div>
+      <PortfolioTransition name={`project-${slug}`} share="portfolio-media">
+        <div
+          className={cn(
+            "relative mt-[clamp(1rem,3cqw,2.2rem)] min-h-[clamp(8.5rem,20cqw,12.5rem)] flex-1 overflow-hidden rounded-t-[clamp(0.6rem,1.3cqw,0.95rem)]",
+            !tile.bare && "shadow-[0_-10px_30px_rgba(0,0,0,0.12)]",
+          )}
+          style={{
+            backgroundColor: tile.bare
+              ? "transparent"
+              : (tile.background ?? "rgba(12, 12, 18, 0.32)"),
+          }}
+        >
+          {artwork}
+        </div>
+      </PortfolioTransition>
       <Link
-        className="absolute inset-0 rounded-[0.8rem]"
+        className="absolute inset-0 rounded-[1.4rem]"
         href={`/work/${slug}${query}`}
         aria-label={`${name}. ${description}`}
         prefetch
         transitionTypes={["portfolio-forward"]}
-      >
-        <PortfolioTransition name={`project-${slug}`} share="portfolio-media">
-          <div
-            className={cn(
-              "portfolio-project-art absolute inset-0 overflow-hidden",
-              galleryColors[tone],
-            )}
-            style={{ backgroundColor: tile.background }}
-          >
-            {tile.wordmark ? (
-              <Image
-                src={tile.wordmark}
-                alt=""
-                loading={featured ? "eager" : "lazy"}
-                sizes="(max-width: 639px) 80vw, 312px"
-                className="absolute top-1/2 left-1/2 h-auto w-[90%] max-w-[19.5rem] -translate-1/2"
-              />
-            ) : tile.logo || tile.imagePosition === "center" ? (
-              <div
-                className={cn(
-                  "absolute left-1/2 -translate-x-1/2",
-                  tile.logo
-                    ? "top-4 bottom-[calc(var(--project-label-height)+1rem)] w-[68%] max-w-80"
-                    : "top-3 bottom-[calc(var(--project-label-height)+0.75rem)] w-[58%] max-w-44",
-                )}
-              >
-                <Image
-                  src={tile.logo ?? tile.image ?? image}
-                  alt=""
-                  fill
-                  unoptimized
-                  loading={featured ? "eager" : "lazy"}
-                  className="object-contain"
-                />
-              </div>
-            ) : (
-              <Image
-                src={tile.image ?? image}
-                alt=""
-                placeholder="blur"
-                loading={featured ? "eager" : "lazy"}
-                sizes="(max-width: 639px) 88vw, (max-width: 960px) 42vw, (max-width: 1179px) 33vw, 23vw"
-                className={cn(
-                  "absolute left-1/2 -translate-x-1/2 rounded-[0.45rem]",
-                  tile.imagePosition === "bottom"
-                    ? "bottom-[-8%] h-auto w-[94%]"
-                    : "top-[24%] h-[84%] w-[88%] object-cover object-top shadow-[0_0.75rem_2rem_rgb(15_15_28/18%)]",
-                )}
-              />
-            )}
-          </div>
-        </PortfolioTransition>
-        <div className="portfolio-project-info absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-1.5">
-          <div className="min-w-0 leading-tight">
-            <h3 className="font-semibold">{name}</h3>
-            <p className="mt-0.5 text-xs text-portfolio-quiet">{kind}</p>
-          </div>
-          <time
-            dateTime={String(tile.year)}
-            className="shrink-0 text-sm tabular-nums text-portfolio-quiet"
-          >
-            {tile.year}
-          </time>
-        </div>
-      </Link>
-      <a
-        className="portfolio-project-visit absolute top-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-medium text-portfolio-text shadow-sm hover:bg-portfolio-raised"
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Visit ${name} (opens in a new tab)`}
-      >
-        Visit project <Icon name="external" size={13} />
-      </a>
+      />
     </article>
   );
 }
 
 export function WritingList({ posts }: { posts: PostMetadata[] }) {
+  const [latest, ...rest] = posts;
+
   return (
-    <section aria-labelledby="writing-heading" className="mt-8">
+    <section aria-labelledby="writing-heading" className="mt-9">
       <h2
-        className="scroll-mt-20 font-[550] min-[961px]:scroll-mt-0"
+        className="mb-3 scroll-mt-20 font-mono text-[0.68rem] font-semibold tracking-[0.11em] text-portfolio-quiet uppercase min-[961px]:scroll-mt-0"
         id="writing-heading"
         tabIndex={-1}
       >
         Writing
       </h2>
-      <ul className="mt-3 border-t border-portfolio-line">
-        {posts.map((post) => (
-          <li className="border-b border-portfolio-line" key={post.slug}>
-            <Link
-              className="group/writing flex items-center justify-between gap-4 px-[0.1rem] py-[0.85rem]"
-              href={`/blog/${post.slug}`}
-              transitionTypes={["portfolio-forward"]}
-            >
-              <div>
-                <h3 className="mb-[0.12rem] font-semibold group-hover/writing:text-portfolio-design">
+      {latest && (
+        <Link
+          className="group/latest block rounded-2xl bg-portfolio-text p-[clamp(1rem,2.2vw,1.5rem)] text-white hover:bg-[#302d3a] motion-safe:transition-colors"
+          href={`/blog/${latest.slug}`}
+          transitionTypes={["portfolio-forward"]}
+        >
+          <span className="flex items-center justify-between gap-4 font-mono text-[0.62rem] font-semibold tracking-[0.11em] text-white/45 uppercase">
+            Latest · {latest.date}
+            <Icon
+              className="flex-none motion-safe:transition-transform group-hover/latest:-translate-y-0.5 group-hover/latest:translate-x-0.5"
+              name="external"
+              size={15}
+            />
+          </span>
+          <h3 className="mt-2.5 max-w-[52ch] text-[clamp(1.3rem,2.6vw,1.7rem)] leading-[1.12] font-[700] tracking-[-0.025em] text-balance">
+            {latest.title}
+          </h3>
+          <p className="mt-1.5 max-w-[56ch] text-[0.9rem] leading-[1.5] text-white/55">
+            {latest.description}
+          </p>
+        </Link>
+      )}
+      {rest.length > 0 && (
+        <ul className="mt-3 grid grid-cols-[minmax(0,1fr)]">
+          {rest.map((post) => (
+            <li key={post.slug}>
+              <Link
+                className="-mx-2 flex min-h-9 min-w-0 items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-portfolio-raised motion-safe:transition-colors"
+                href={`/blog/${post.slug}`}
+                transitionTypes={["portfolio-forward"]}
+              >
+                <span className="min-w-0 truncate font-medium">
                   {post.title}
-                </h3>
-                <p className="text-[0.82rem] text-portfolio-quiet">
-                  {post.description}
-                </p>
-              </div>
-              <Icon
-                className="flex-none text-portfolio-quiet group-hover/writing:text-portfolio-design"
-                name="external"
-                size={19}
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
+                </span>
+                <span className="shrink-0 text-[0.8125rem] text-portfolio-quiet">
+                  {post.date}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

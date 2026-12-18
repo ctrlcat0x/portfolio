@@ -22,7 +22,7 @@ export default function CopyButton({ code }: { code: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "Code copied" : "Copy code"}
-      className="min-h-10 rounded-lg px-3 text-xs text-muted transition-colors hover:bg-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+      className="min-h-10 rounded-lg px-3 text-xs font-medium tracking-[0.005em] text-muted transition-colors hover:bg-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
     >
       {copied ? "Copied" : "Copy"}
     </button>

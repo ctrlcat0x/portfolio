@@ -92,7 +92,7 @@ export default function PlaygroundPage() {
             >
               <h2
                 id="playground-experiment"
-                className="text-base font-semibold"
+                className="text-base font-[650] tracking-[-0.015em]"
               >
                 Infinite photo gallery
               </h2>
@@ -113,10 +113,16 @@ export default function PlaygroundPage() {
       }
     >
       <header className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-portfolio-inset py-5">
-        <h2 id="portfolio-content-heading" className="font-[550]">
+        <h2
+          id="portfolio-content-heading"
+          className="font-semibold tracking-[-0.01em]"
+        >
           Playground
         </h2>
-        <p id="playground-controls" className="text-xs text-portfolio-quiet">
+        <p
+          id="playground-controls"
+          className="text-[0.76rem] font-[450] tracking-[0.005em] text-portfolio-quiet"
+        >
           Drag, scroll, or use arrow keys to explore.
         </p>
       </header>

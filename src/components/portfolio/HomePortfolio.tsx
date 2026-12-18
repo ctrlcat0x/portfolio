@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   addTransitionType,
+  type CSSProperties,
   useEffect,
   useRef,
   useState,
@@ -35,11 +36,18 @@ import {
   readFilter,
 } from "./projects";
 
+/** A small random tilt (0.6-1.5deg, either direction) for card hover. */
+function randomTilt() {
+  const magnitude = 0.6 + Math.random() * 0.9;
+  return Math.random() < 0.5 ? -magnitude : magnitude;
+}
+
 export function HomePortfolio({ posts }: { posts: PostMetadata[] }) {
   const searchParams = useSearchParams();
   const [filter, setFilter] = useState(() =>
     readFilter(searchParams.get("filter") ?? undefined),
   );
+  const [tilts, setTilts] = useState<Record<string, number>>({});
   const [pending, startTransition] = useTransition();
   const gallery = useRef<HTMLUListElement>(null);
   const visibleProjects = filterProjects(filter);
@@ -139,44 +147,75 @@ export function HomePortfolio({ posts }: { posts: PostMetadata[] }) {
             <ContentHeader
               title={
                 filter === "all"
-                  ? "All projects"
-                  : `${filterNames[filter]} projects`
+                  ? "Selected Work"
+                  : `${filterNames[filter]} work`
               }
               note={`${visibleProjects.length} projects`}
             />
           </PortfolioTransition>
-          <ul className="portfolio-project-grid grid" ref={gallery}>
-            {visibleProjects.map((project, index) => (
-              <PortfolioTransition
-                key={project.slug}
-                enter={{
-                  "portfolio-filter": "portfolio-card-in",
-                  default: "none",
-                }}
-                exit={{
-                  "portfolio-filter": "portfolio-card-out",
-                  default: "none",
-                }}
-                update={{
-                  "portfolio-filter": "portfolio-card-move",
-                  default: "none",
-                }}
-              >
-                <li
-                  className={cn(
-                    "min-w-0",
-                    project.tile.logo ? "row-span-3" : "row-span-2",
-                  )}
-                  data-portfolio-reveal="card"
+          <ul
+            className="grid grid-cols-1 gap-[clamp(0.875rem,1.3vw,1.125rem)] sm:grid-flow-row-dense sm:grid-cols-2"
+            ref={gallery}
+          >
+            {visibleProjects.map((project, index) => {
+              const wide =
+                project.slug === "hydra-launcher" ||
+                project.slug === "cartographer";
+
+              return (
+                <PortfolioTransition
+                  key={project.slug}
+                  enter={{
+                    "portfolio-filter": "portfolio-card-in",
+                    default: "none",
+                  }}
+                  exit={{
+                    "portfolio-filter": "portfolio-card-out",
+                    default: "none",
+                  }}
+                  update={{
+                    "portfolio-filter": "portfolio-card-move",
+                    default: "none",
+                  }}
                 >
-                  <ProjectCard
-                    project={project}
-                    query={query}
-                    featured={index < 3}
-                  />
-                </li>
-              </PortfolioTransition>
-            ))}
+                  <li
+                    className={cn(
+                      "relative min-w-0 will-change-transform hover:z-10",
+                      wide && "sm:col-span-2",
+                    )}
+                    style={
+                      {
+                        "--card-order": visibleProjects.length - 1 - index,
+                        transform: `rotate(${tilts[project.slug] ?? 0}deg)`,
+                      } as CSSProperties
+                    }
+                    onPointerEnter={(event) => {
+                      if (
+                        event.pointerType !== "mouse" ||
+                        window.matchMedia("(prefers-reduced-motion: reduce)")
+                          .matches
+                      )
+                        return;
+                      setTilts((current) => ({
+                        ...current,
+                        [project.slug]: randomTilt(),
+                      }));
+                    }}
+                    onPointerLeave={() =>
+                      setTilts((current) => ({ ...current, [project.slug]: 0 }))
+                    }
+                    data-portfolio-reveal="card"
+                  >
+                    <ProjectCard
+                      project={project}
+                      query={query}
+                      featured={index < 4}
+                      wide={wide}
+                    />
+                  </li>
+                </PortfolioTransition>
+              );
+            })}
           </ul>
         </DiscreteTabPanel>
         {filters
